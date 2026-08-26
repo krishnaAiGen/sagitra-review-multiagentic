@@ -1,0 +1,265 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Single source of truth for every choice that affects a comparison.
+# PRD Appendix B. Nothing here may be hard-coded elsewhere in src/.
+#
+# TWO HARD RULES (PRD Appendix B):
+#   1. sa_ds_model MUST be byte-for-byte equal to sagitra_model, or Comparison A
+#      is confounded.
+#   2. extractor_model and matcher_model MUST be identical for every system, or
+#      the measurement is unfair.
+# `python -m src.validate_config` enforces both.
+# ─────────────────────────────────────────────────────────────────────────────
+
+data:
+  iclr_year: 2026            # most recent complete cycle
+  venue_id: "ICLR.cc/2026/Conference"
+  n_papers: 100              # Comparison A, DeepSeek, full set
+  n_papers_crossmodel: 20    # Comparison B subset, deferred
+  # ICLR 2026 did NOT use a Spotlight tier — verified against the live API:
+  # 224 Oral, 5,127 Poster, 8,354 Reject, plus 5,201 withdrawn and 908 desk
+  # rejected (both excluded: no clean accept/reject outcome). So the PRD's
+  # 20/20/20/40 becomes 20/40/40, which preserves its 60:40 accept-to-reject
+  # balance and its reject-heavy weighting.
+  strata: {oral: 20, poster: 40, reject: 40}
+  strata_crossmodel: {oral: 5, poster: 7, reject: 8}
+  seed: 42
+  # Single-agent input size. `null` = send the WHOLE paper, so the baseline sees
+  # exactly what the multi-agent system sees and architecture is the only
+  # difference. Set to 6500 instead to reproduce Liang et al.'s published setup
+  # (the condition their 39.23% was measured under) — the two are not
+  # comparable to each other, so whichever is used is recorded per review.
+  paper_token_budget: null
+
+# ─── Generators, one per system ──────────────────────────────────────────────
+# S-MA-* run the vendored multi-agent pipeline in-process (vendor/app/**).
+# S-SA-* are single OpenRouter calls from src/baselines.py.
+generators:
+  sagitra_model:   "deepseek/deepseek-v4-flash-0731"
+  sa_ds_model:     "deepseek/deepseek-v4-flash-0731"   # MUST equal sagitra_model
+  # Deferred until GPT/Claude are run — see run.systems_tier2.
+  sa_sonnet_model: "anthropic/claude-sonnet-5"
+  sa_gpt_model:    "DECIDE-gpt-string"
+  sa_claude_model: "DECIDE-claude-string"
+  # Output cap for the single-agent review. The old hardcoded 4,096 truncated
+  # 2 of 4 reviews mid-sentence, taking the trailing scoring JSON with them and
+  # leaving those papers with no rating at all. A ceiling costs nothing unused;
+  # a low one silently deletes the measurement.
+  sa_max_tokens: 24000
+
+sagitra:
+  venue: "International Conference on Learning Representations"
+  mode: "depth"
+
+  # Sagitra -> ICLR linear rescale, both ends anchored:
+  #     iclr = 1 + (sagitra - scale_from) * (10 - 1) / (scale_to - scale_from)
+  #
+  # scale_to is the product's DECLARED maximum, not the nominal 5. Three places
+  # in the product clamp to [1.0, 4.5] — _score_agent_simple, _score_deduplicated
+  # and calibrate_score — and the calibrator's own prompt says so in words:
+  # "Max score is 4.5 (no paper is perfect)" / "Min score is 1.0".
+  #
+  # Mapping against 5.0 would reserve 11% of the ICLR range for a score Sagitra
+  # can never produce, compressing every result downward against a ceiling that
+  # does not exist. With 4.5 the system's best verdict maps to ICLR's best and
+  # the full 1-10 range is reachable.
+  #
+  # Reachable ICLR band under each choice, given the real [1.0, 4.5] clamp:
+  #     scale_to: 4.5   ->  1.00 .. 10.00   (9.00 of 9 used)   <- current
+  #     scale_to: 5.0   ->  1.00 ..  8.88   (7.88 of 9 used)
+  #     plain x2        ->  2.00 ..  9.00   (7.00 of 9 used)
+  #
+  # Every stored review records the mapping that produced its score, so a
+  # change here is auditable and never applied retroactively without notice.
+  scale_from: 1.0
+  scale_to: 4.5
+  # Accept/reject cut on the RESCALED 1-10 score. 6 is ICLR's own boundary
+  # ("marginally above the acceptance threshold"); 5 is "marginally below".
+  # Fixed a priori from the rubric, never tuned on outcomes.
+  decision_threshold: 6.0
+
+# ─── Vendored pipeline settings (vendor/app/config.py reads this block) ──────
+# Every stage on ONE DeepSeek model: that is what makes Comparison A a
+# same-model test, with architecture as the only variable against S-SA-Liang-DS.
+vendor:
+  # Paper search backend: "google_scholar" (SerpAPI, venue-aware via the
+  # source:"..." operator) or "openalex" (keyless, no venue filter on /works).
+  # Scholar costs ~27 SerpAPI searches per review.
+  search_backend: "google_scholar"
+  agent_model:    "deepseek/deepseek-v4-flash-0731"   # the 4 specialists
+  light_model:    "deepseek/deepseek-v4-flash-0731"   # digest, keywords, filtering
+  dedup_model:    "deepseek/deepseek-v4-flash-0731"   # cross-agent merge
+  meta_model:     "deepseek/deepseek-v4-flash-0731"   # meta-reviewer + calibrator
+
+  # Meta-reviewer prompt. "vendor" = the product's prompt byte-for-byte, with
+  # the 1-10 paper score derived from its own 0-5 `overall` by linear rescale.
+  # "iclr" = splices in an explicit 1-10 ICLR rating ask, which is a benchmark
+  # addition rather than product behaviour.
+  meta_prompt: "vendor"
+
+  # Retrieval-context ablation. "digest" is the shipped behaviour: retrieve ->
+  # digest -> hand all four agents one CONTEXT block plus the citation protocol.
+  # "none" skips retrieval and the digest entirely, gives the agents no CONTEXT
+  # block, and strips the citation rules from their system prompts (those rules
+  # demand citations from a context that would not exist).
+  # run_pilot passes this PER CALL, so both arms run in one invocation; this is
+  # only the default for `python -m src.generate`.
+  agent_context: "digest"
+
+  # Ask each of the four specialists for its OWN 1-5 rating of its dimension,
+  # in the same call that produces its findings.
+  #
+  # The shipped per-agent number is not a judgement: _score_agent_simple starts
+  # at 2.5, adds a weight per strength, subtracts one per weakness and clamps to
+  # [1.0, 4.5]. It is a count of severity adjectives, computed after the model
+  # has finished and never shown to it — so "major" vs "critical" moves the
+  # final ICLR score by ~1.8 points on a choice the agent makes as a wording
+  # decision, not a grading one.
+  #
+  # With this on, BOTH numbers are recorded per agent and metric 8 reports the
+  # `agents` variant (formula) and `agents_llm` variant (self-reported) side by
+  # side. It does not replace anything.
+  #
+  # Cost: the prompt gains one output field, so the control arm becomes
+  # "product + one field" rather than the product byte-for-byte. Documented in
+  # VENDOR_DIFF and asserted by the selftest.
+  agent_self_score: true
+
+  # Require every finding to name a section, table, figure, equation or number
+  # IN THIS PAPER, and demote benchmark citation from mandatory to optional.
+  #
+  # Fixes a measured defect, not a metric. Shuffle control on run
+  # 20260823-153542 — match each system against a DIFFERENT paper's reviewers:
+  #     S-MA-noCtx   real 0.186  shuffled 0.043  ratio 4.36  PASS
+  #     S-MA-allDS   real 0.170  shuffled 0.163  ratio 1.04  FAIL
+  # Same pipeline; the retrieval context alone made the output match a random
+  # other paper as well as the one it read, because the digest supplies
+  # venue-level generalities and the shipped CITATION RULES push the agents to
+  # cite benchmarks rather than the paper.
+  #
+  # Applied to BOTH arms, so the ablation still differs only by context.
+  agent_grounding: true
+  fallback_model: "deepseek/deepseek-v4-flash-0731"   # retry on failure
+  review_benchmark_depth: 25
+  review_benchmark_speed: 15
+  review_venue_benchmark_target: 5
+  review_venue_benchmark_min: 2
+  debug_log: true          # per-review logs under vendor/logs/reviews/
+  # use_existing_cache is NOT settable — hard-wired False in the shim, because
+  # the cache key is only slug(topic+venue) and would serve another paper's review.
+
+# ─── LLM-as-judge validity panel (Metrics Spec Part 4) ──────────────────────
+# Three judges from three DIFFERENT families. None may be the model that wrote
+# the reviews (deepseek-v4-flash-0731 generated both systems' output), or the
+# panel inherits self-preference bias.
+#
+# Each judge scores ONE point at a time with the full paper as context, exactly
+# as the spec requires. Raw 1-5 ratings are stored per judge per point and never
+# thresholded at write time, so valid/invalid can be recomputed at any tau
+# without re-running a single judge call.
+judges:
+  models:
+    - "xiaomi/mimo-v2.5"
+    - "openai/gpt-5.6-luna"
+    - "z-ai/glm-5.2"
+  # Which prompt the panel uses.
+  #   judge_validity.txt     v1 — "is this a legitimate criticism". Measured on
+  #                          92 points: modal answer 4,4,4; arm means 4.05/3.90/
+  #                          3.99; alpha 0.221. No threshold or aggregation rule
+  #                          separates the arms, because the ratings are nearly
+  #                          constant. Kept only so v1 records stay readable.
+  #   judge_validity_v2.txt  v2 — "is this material to an accept/reject
+  #                          decision", with an explicit "most are 2 or 3" prior
+  #                          and four worked examples (three of them low).
+  prompt: "judge_validity_v2.txt"
+  # Metrics 4 and 5 are reported at EVERY tau listed here, from ONE round of
+  # calls — ratings are stored raw, so adding a threshold costs nothing and
+  # re-judges nothing.
+  #
+  # 3.5 was added after seeing where the v2 panel actually lands. Measured on
+  # this study's extras: judges cluster at 2-4, and four S-MA-allDS points sit
+  # in the 3.4-4.0 band — criticisms the panel described as ones "an area chair
+  # would weigh in discussion", scored invalid by a cut at 4.0. The validity
+  # ranking flips between 3.5 and 4.0, so reporting a single threshold would let
+  # an arbitrary choice decide which system looks better. Report all three.
+  tau_values: [3.0, 3.5, 4.0]
+  # Headroom for judges whose endpoint refuses to disable reasoning (Gemini 3.x).
+  # Thinking tokens count against max_tokens but are not returned in `content`,
+  # so a tight cap yields an empty completion and a dead judge, not a cheap one.
+  max_tokens: 16000
+  temperature: 0.0
+
+# ─── Evaluation instruments: ONE fixed pair, identical across every system ───
+evaluation:
+  extractor_model: "deepseek/deepseek-v4-flash-0731"
+  matcher_model:   "deepseek/deepseek-v4-flash-0731"
+  temperature: 0.0           # instruments measure, they do not compete
+  max_tokens: 24000          # never truncate a long concern list mid-JSON
+  # NOTE: temperature 0 does NOT make this model deterministic — it is a
+  # reasoning model, and the same review text has extracted to between 7 and 14
+  # points across runs. Reasoning is disabled for the instruments (no measured
+  # stability gain, 2-3x faster), and the residual variance is measured and
+  # reported by `python -m src.controls --instrument-variance`.
+  # ── consensus extraction ────────────────────────────────────────────────
+  # Temperature 0 does not make this model deterministic. Measured on one
+  # stored review, 8 extractions of IDENTICAL text gave [9,9,13,9,9,9,9,9] and
+  # ZERO points were byte-identical across all 8. Precision is TP/|A|, so a
+  # 9-vs-13 swing moves it ~30% on a paper where nothing changed.
+  #
+  # So extract k times and keep only points that at least `min_support` of the
+  # runs agree on. Set extraction_runs: 1 to restore single-pass behaviour.
+  extraction_runs: 3
+  extraction_min_support: 2
+  # Points are aligned across runs by fuzzy similarity of summary+verbatim.
+  # Threshold set from measured separation, not guessed:
+  #   same concern across runs     : median 84, 10th pct 58
+  #   different concerns, one run  : median 40, MAXIMUM 54
+  # 65 clears every observed within-run pair, so distinct concerns are never
+  # merged. The cost is that a heavily reworded repeat may miss support and be
+  # dropped — deliberate, since a wrong merge corrupts a point whereas a drop
+  # only makes the instrument stricter.
+  extraction_merge_similarity: 65
+
+  match_threshold: 7         # retain a match only at similarity >= 7 (Liang)
+  bertscore_model: "microsoft/deberta-xlarge-mnli"
+  embedding_model: "sentence-transformers/all-mpnet-base-v2"
+
+# ─── Pricing, USD per MILLION tokens. Fill from each provider's pricing page. ─
+# Every dollar figure in the paper is tokens * these numbers. Never hand-estimated,
+# and deliberately not read from the product's own MODEL_PRICING table.
+# USD per 1M tokens. Every dollar figure in the paper is tokens x these numbers
+# and nothing else — never hand-estimated, never read from the backend's own
+# MODEL_PRICING table (PRD Appendix B). Quoted from OpenRouter 2026-08-22;
+# promotional rates are noted because they will not last the study.
+pricing_per_million:
+  # ── generation ──────────────────────────────────────────────────────────
+  "deepseek/deepseek-v4-flash-0731": {input: 0.065, output: 0.18}
+  # ── validity panel (3 judges, 3 different families) ──────────────────────
+  "xiaomi/mimo-v2.5":                {input: 0.119, output: 0.238}  # 15% off
+  "openai/gpt-5.6-luna":             {input: 0.20,  output: 1.20}
+  "z-ai/glm-5.2":                    {input: 0.336, output: 1.056}  # 76% off
+  # ── deferred ────────────────────────────────────────────────────────────
+  "anthropic/claude-sonnet-5":       {input: null,  output: null}
+  "DECIDE-gpt-string":               {input: null,  output: null}
+  "DECIDE-claude-string":            {input: null,  output: null}
+
+stats:
+  bootstrap_n: 1000
+  ci: 0.95
+
+run:
+  concurrency: 4          # baselines, extractor, matcher
+  sagitra_concurrency: 2  # each review already fans out 4 agents in parallel
+  # Comparison A. Both on the SAME DeepSeek model, so architecture is the only
+  # variable — this is the primary scientific claim.
+  systems_tier1: ["S-MA-allDS", "S-SA-Liang-DS"]
+  # Comparison B, deferred. Populate with ["S-SA-Liang-GPT", "S-SA-Liang-Claude"]
+  # and fill their model strings + prices when the cost study is run; no code
+  # changes needed.
+  systems_tier2: []
+  variance_probe: {system: "S-MA-allDS", n_papers: 5, repeats: 3}
+
+paths:
+  prompts: "prompts"
+  data: "data"
+  results: "results"
+  annotation: "annotation"

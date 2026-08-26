@@ -1,0 +1,293 @@
+{
+  "S-MA-allDS": {
+    "summary": {
+      "n_reviews": 4,
+      "mean_input_tokens": 135968.5,
+      "mean_output_tokens": 36430.5,
+      "mean_total_tokens": 172399,
+      "mean_usd_per_review": 0.015395,
+      "mean_calls_per_review": 19.8,
+      "total_usd": 0.0616,
+      "reviews_with_zero_tokens": []
+    },
+    "by_stage": {
+      "clarity": {
+        "mean_input_tokens": 32953.5,
+        "mean_output_tokens": 7912.8,
+        "mean_usd_per_review": 0.003566,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "novelty": {
+        "mean_input_tokens": 34884.0,
+        "mean_output_tokens": 6131.0,
+        "mean_usd_per_review": 0.003371,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "soundness": {
+        "mean_input_tokens": 33335.0,
+        "mean_output_tokens": 4751.0,
+        "mean_usd_per_review": 0.003022,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "deduplication": {
+        "mean_input_tokens": 3724.0,
+        "mean_output_tokens": 10311.0,
+        "mean_usd_per_review": 0.002098,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "rigor": {
+        "mean_input_tokens": 14364.8,
+        "mean_output_tokens": 1671.8,
+        "mean_usd_per_review": 0.001235,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "meta_reviewer": {
+        "mean_input_tokens": 2524.5,
+        "mean_output_tokens": 3847.8,
+        "mean_usd_per_review": 0.000857,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "llm_filter": {
+        "mean_input_tokens": 5696.8,
+        "mean_output_tokens": 95.2,
+        "mean_usd_per_review": 0.000387,
+        "calls_per_review": 6.5,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "digest_paper_global": {
+        "mean_input_tokens": 2673.0,
+        "mean_output_tokens": 558.5,
+        "mean_usd_per_review": 0.000274,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "digest_paper_local": {
+        "mean_input_tokens": 2461.2,
+        "mean_output_tokens": 579.0,
+        "mean_usd_per_review": 0.000264,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "digest_not_paper_local": {
+        "mean_input_tokens": 908.0,
+        "mean_output_tokens": 432.2,
+        "mean_usd_per_review": 0.000137,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "calibrator": {
+        "mean_input_tokens": 764.5,
+        "mean_output_tokens": 56.0,
+        "mean_usd_per_review": 6e-05,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "venue_filter": {
+        "mean_input_tokens": 711.8,
+        "mean_output_tokens": 26.0,
+        "mean_usd_per_review": 5.1e-05,
+        "calls_per_review": 1.25,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "venue_query_gen": {
+        "mean_input_tokens": 539.0,
+        "mean_output_tokens": 29.5,
+        "mean_usd_per_review": 4e-05,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "keyword_extract": {
+        "mean_input_tokens": 428.5,
+        "mean_output_tokens": 28.8,
+        "mean_usd_per_review": 3.3e-05,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      }
+    }
+  },
+  "S-MA-noCtx": {
+    "summary": {
+      "n_reviews": 4,
+      "mean_input_tokens": 136941.5,
+      "mean_output_tokens": 37740,
+      "mean_total_tokens": 174681.5,
+      "mean_usd_per_review": 0.015694,
+      "mean_calls_per_review": 7.5,
+      "total_usd": 0.0628,
+      "reviews_with_zero_tokens": []
+    },
+    "by_stage": {
+      "rigor": {
+        "mean_input_tokens": 28995.8,
+        "mean_output_tokens": 8716.5,
+        "mean_usd_per_review": 0.003454,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "clarity": {
+        "mean_input_tokens": 28613.8,
+        "mean_output_tokens": 6727.0,
+        "mean_usd_per_review": 0.003071,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "soundness": {
+        "mean_input_tokens": 30976.0,
+        "mean_output_tokens": 4734.2,
+        "mean_usd_per_review": 0.002866,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "novelty": {
+        "mean_input_tokens": 30540.0,
+        "mean_output_tokens": 3124.8,
+        "mean_usd_per_review": 0.002548,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "deduplication": {
+        "mean_input_tokens": 4102.0,
+        "mean_output_tokens": 8810.5,
+        "mean_usd_per_review": 0.001853,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "meta_reviewer": {
+        "mean_input_tokens": 2758.8,
+        "mean_output_tokens": 2670.0,
+        "mean_usd_per_review": 0.00066,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "rigor_fallback": {
+        "mean_input_tokens": 5036.0,
+        "mean_output_tokens": 1659.8,
+        "mean_usd_per_review": 0.000626,
+        "calls_per_review": 0.25,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "novelty_fallback": {
+        "mean_input_tokens": 5060.2,
+        "mean_output_tokens": 1218.0,
+        "mean_usd_per_review": 0.000548,
+        "calls_per_review": 0.25,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "calibrator": {
+        "mean_input_tokens": 859.0,
+        "mean_output_tokens": 79.2,
+        "mean_usd_per_review": 7e-05,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      }
+    }
+  },
+  "S-SA-Liang-DS": {
+    "summary": {
+      "n_reviews": 4,
+      "mean_input_tokens": 30423.5,
+      "mean_output_tokens": 3517,
+      "mean_total_tokens": 33940.5,
+      "mean_usd_per_review": 0.002611,
+      "mean_calls_per_review": 1.2,
+      "total_usd": 0.0104,
+      "reviews_with_zero_tokens": []
+    },
+    "by_stage": {
+      "liang_generate": {
+        "mean_input_tokens": 30370.0,
+        "mean_output_tokens": 3392.2,
+        "mean_usd_per_review": 0.002585,
+        "calls_per_review": 1.0,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      },
+      "liang_score": {
+        "mean_input_tokens": 53.5,
+        "mean_output_tokens": 124.8,
+        "mean_usd_per_review": 2.6e-05,
+        "calls_per_review": 0.25,
+        "models": [
+          "deepseek/deepseek-v4-flash-0731"
+        ]
+      }
+    }
+  },
+  "JUDGE-PANEL": {
+    "n_points_judged": 102,
+    "total_usd": 2.0286,
+    "by_judge": {
+      "openai/gpt-5.6-luna": {
+        "calls": 102,
+        "input_tokens": 2972735,
+        "output_tokens": 18396,
+        "usd": 0.6166
+      },
+      "xiaomi/mimo-v2.5": {
+        "calls": 102,
+        "input_tokens": 3205714,
+        "output_tokens": 92350,
+        "usd": 0.4035
+      },
+      "z-ai/glm-5.2": {
+        "calls": 102,
+        "input_tokens": 2944801,
+        "output_tokens": 18024,
+        "usd": 1.0085
+      }
+    }
+  }
+}

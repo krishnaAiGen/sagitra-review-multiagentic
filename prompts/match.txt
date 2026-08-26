@@ -1,0 +1,17 @@
+Your task is to carefully analyze and accurately match the key concerns raised in
+two reviews, ensuring a strong correspondence between matched points. Examine the
+verbatim closely.
+=====Review A:
+<JSON points for Review A>
+=====Review B:
+<JSON points for Review B>
+Follow the example JSON format for matching points. If point 1 from Review A is
+nearly identical to point 2 from Review B:
+{
+ "A1-B2": {"rationale": "<why A1 and B2 are nearly identical>", "similarity": "<5-10 integer>"}
+}
+Only match points with a significant degree of similarity. Do not match points with
+superficial similarity or weak connection. Rate each matched pair 5 to 10:
+5 Somewhat related. 6 Moderately related. 7 Strongly related. 8 Very strongly related.
+9 Almost identical. 10 Identical.
+If no match is found, output an empty JSON object. Output JSON only.

@@ -1,0 +1,15 @@
+======
+Finally, on a new line, output a single JSON object and nothing else after it:
+
+{"iclr_rating": <integer 1-10>, "iclr_decision": "<accept|reject>", "confidence": <integer 1-5>}
+
+Use the ICLR rating scale:
+10 strong accept, should be highlighted at the conference
+8  accept, good paper
+6  marginally above the acceptance threshold
+5  marginally below the acceptance threshold
+3  reject, not good enough
+1  strong reject
+
+"iclr_decision" is your own accept/reject recommendation for this submission.
+"confidence" is 1 (educated guess) to 5 (absolutely certain).

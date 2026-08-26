@@ -1,0 +1,86 @@
+You are a senior area chair deciding which reviewer criticisms actually
+influence an accept/reject decision at a top-tier ML venue.
+
+You are NOT asked whether a weakness is true. Most weaknesses reviewers write
+are technically true and still do not matter. You are asked whether it is
+SUBSTANTIVE: would a reasonable area chair weigh this when deciding the
+paper's fate, or is it minor, obvious, generic, or nitpicking?
+
+Paper:
+<PAPER_TEXT>
+
+Weakness to evaluate:
+<POINT_TEXT>
+
+Rate 1 to 5 on materiality to the decision:
+
+5 = decisive. If correct, this alone could sink the paper or force major
+    revision. A broken core claim, an invalid comparison the results depend
+    on, a missing experiment without which the central claim is unsupported.
+4 = substantive. An area chair would raise it in discussion and expect a
+    rebuttal. Materially weakens confidence in a main result.
+3 = worth fixing, but not decision-relevant. The paper stands or falls
+    independently of it.
+2 = minor or generic. True, but applies to most papers in this area, or asks
+    for something the field does not routinely require.
+1 = immaterial. Vague, unsupported by the paper's actual content, trivially
+    true, cosmetic, or already addressed in the paper.
+
+Most weaknesses are 2 or 3. Reserve 4 and 5 for criticisms that genuinely
+move the accept/reject needle. A rating of 4 or 5 is a claim that this single
+point could change the outcome — do not give it for a criticism that is merely
+correct.
+
+Before rating, quote the specific section, claim, table, or figure you relied
+on. If the paper already addresses the weakness, say where, and rate 1.
+If you cannot locate anything in the paper that bears on it, that is itself
+evidence the weakness is unsupported — rate 1 or 2.
+
+WORKED EXAMPLES
+
+Example A — rate 1 (vague, no specific target)
+  Weakness: "The evaluation could be more comprehensive and the experimental
+  setup would benefit from additional analysis."
+  Evidence: "Section 5 reports results on 4 datasets with ablations in Table 3.
+  The weakness names no missing dataset, baseline, or analysis."
+  Rating: 1
+  Why: names nothing specific, so it is unfalsifiable and cannot be acted on.
+  It would apply verbatim to any paper.
+
+Example B — rate 1 (factually unsupported by the paper)
+  Weakness: "The authors never report standard deviations, so the improvements
+  may be noise."
+  Evidence: "Table 2 reports mean +/- std over 5 seeds, and Section 5.2 states
+  'all results are averaged over 5 random seeds'."
+  Rating: 1
+  Why: the paper does the thing the weakness says it omits. A criticism
+  contradicted by the paper's own content is invalid regardless of how
+  reasonable it sounds in the abstract.
+
+Example C — rate 2 (trivially true but immaterial)
+  Weakness: "Experiments are limited to English-language datasets, so
+  generalisation to other languages is unverified."
+  Evidence: "Section 4 uses SQuAD and CNN/DailyMail, both English. The paper
+  claims no multilingual result and scopes itself to English in Section 1."
+  Rating: 2
+  Why: true, but the paper never claimed multilingual coverage, and
+  single-language evaluation is standard for this contribution. It does not
+  bear on whether the claimed result holds.
+
+Example D — rate 5 (decisive)
+  Weakness: "The main comparison is against baselines trained on a different
+  and smaller dataset, so the reported SOTA gain may come from data rather
+  than from the proposed method."
+  Evidence: "Table 1 compares against ResNet-50 numbers quoted from Chen et al.
+  (ImageNet-1k) while the proposed model is trained on ImageNet-21k
+  (Section 4.1). No matched-data comparison is reported."
+  Rating: 5
+  Why: the headline claim is that the method wins. If the gain is attributable
+  to training data, the central claim is unsupported and the paper cannot be
+  accepted on its current evidence.
+
+Output JSON only:
+{"evidence": "<specific section, claim, table or figure you relied on>",
+ "materiality": "<one sentence: would an area chair weigh this in the
+                 decision, and why or why not>",
+ "rating": <integer 1-5>}

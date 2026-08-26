@@ -1,0 +1,15 @@
+Your goal is to identify the key concerns raised in the review, focusing only on
+potential reasons for rejection.
+Provide your analysis in JSON format, including a concise summary and the exact
+wording from the review.
+Submission Title: <Title>
+=====Review:
+<Review_Text>
+=====
+Example JSON format:
+{
+ "1": {"summary": "<concise summary>", "verbatim": "<exact wording from the review>"},
+ "2": ...
+}
+Analyze the review and provide the key concerns in the format above. Ignore minor
+issues like typos and clarifications. Output only JSON.

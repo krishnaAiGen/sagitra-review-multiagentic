@@ -1,0 +1,29 @@
+# Data collection
+openreview-py>=1.40.0
+pymupdf>=1.24.0
+
+# LLM access (OpenRouter is OpenAI-compatible, so one client covers every model)
+openai>=1.40.0
+tiktoken>=0.7.0
+
+# Vendored Sagitra review pipeline (vendor/app/**) — this is the full dependency
+# set for the multi-agent system itself. Notably NOT needed: sqlalchemy, psycopg,
+# redis, fastapi, alembic, numpy, rank-bm25, boto3, langgraph — all of which the
+# product needs but the review path does not.
+langchain-core>=0.3.0
+langchain-openai>=0.3.0
+rapidfuzz>=3.0
+
+# Pipeline
+pyyaml>=6.0
+python-dotenv>=1.0.0
+httpx>=0.27.0
+tenacity>=8.2.0
+tqdm>=4.66.0
+
+# Metrics / stats. The eight metrics need only counting, a bootstrap and one
+# agreement coefficient — there is no embedding model in the measurement path,
+# so bert-score / sentence-transformers / torch are deliberately absent.
+krippendorff>=0.5.2   # Metric 6: ordinal inter-judge agreement
+numpy>=1.26           # bootstrap resampling
+scipy>=1.11           # Wilcoxon, for the paired comparison on F1

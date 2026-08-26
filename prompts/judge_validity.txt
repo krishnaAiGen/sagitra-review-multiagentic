@@ -1,0 +1,26 @@
+You are evaluating whether a single weakness raised about a research paper
+is a legitimate criticism of that paper.
+
+Judge the weakness ONLY on whether it is a real, well-grounded flaw in the
+paper. Do NOT consider whether anyone else raised it. A weakness can be
+completely valid even if no one else mentioned it.
+
+Paper:
+<PAPER_TEXT>
+
+Weakness to evaluate:
+<POINT_TEXT>
+
+Rate the weakness from 1 to 5:
+5 = clearly valid, a real and significant flaw, well grounded in the paper
+4 = valid, a legitimate concern grounded in the paper
+3 = borderline, plausible but weakly grounded or unclear
+2 = weak or likely wrong, probably not a real problem
+1 = invalid, factually wrong or not a legitimate criticism
+
+First cite the specific section, claim, table, or figure of the paper that
+supports or refutes this weakness. Then give your integer rating.
+
+Output JSON only:
+{"evidence": "<the specific part of the paper you relied on>",
+ "rating": <integer 1-5>}

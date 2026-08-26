@@ -1,0 +1,23 @@
+{
+  "frozen_at": "2026-08-24T15:04:03",
+  "venue_id": "ICLR.cc/2026/Conference",
+  "iclr_year": 2026,
+  "seed": 42,
+  "strata_requested": {
+    "oral": 20,
+    "poster": 40,
+    "reject": 40
+  },
+  "strata_actual": {
+    "oral": 10,
+    "poster": 20,
+    "reject": 20
+  },
+  "n_papers": 50,
+  "pilot": true,
+  "n_crossmodel": 20,
+  "papers_without_reviews": [],
+  "papers_without_pdf": [],
+  "warnings": [],
+  "sha256": "9b3b31167eec0bf3"
+}

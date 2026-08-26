@@ -1,0 +1,243 @@
+{
+  "taus": [
+    3.0,
+    3.5,
+    4.0
+  ],
+  "systems": {
+    "S-MA-allDS": {
+      "n_papers": 4,
+      "mean_system_points": 8.25,
+      "mean_human_points": 4,
+      "precision": 0.2019675925925926,
+      "recall": 0.41407585470085473,
+      "f1": 0.25952450327450327,
+      "fp_unjudged": 0,
+      "decision": {
+        "direct": {
+          "variant": "direct",
+          "tp_d": 0,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 0,
+          "n_papers": 4,
+          "balanced_accuracy": null,
+          "score_mae": null,
+          "n_with_score": 0
+        },
+        "meta": {
+          "variant": "meta",
+          "tp_d": 1,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 2,
+          "n_with_decision": 4,
+          "n_papers": 4,
+          "balanced_accuracy": 0.6666666666666666,
+          "score_mae": 1.013178571428571,
+          "n_with_score": 4
+        },
+        "agents": {
+          "variant": "agents",
+          "tp_d": 1,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 2,
+          "n_with_decision": 4,
+          "n_papers": 4,
+          "balanced_accuracy": 0.6666666666666666,
+          "score_mae": 1.3988928571428572,
+          "n_with_score": 4
+        },
+        "agents_llm": {
+          "variant": "agents_llm",
+          "tp_d": 0,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 1,
+          "n_papers": 4,
+          "balanced_accuracy": 0.5,
+          "score_mae": 0.010749999999999815,
+          "n_with_score": 1
+        }
+      },
+      "score_meta_scaled": 5.242857142857143,
+      "score_agents_scaled": 4.857142857142858,
+      "score_agents_llm_scaled": 4.65625,
+      "mean_human_score": 6.04175,
+      "precision_adj@3.0": 0.5112847222222222,
+      "validity_rate@3.0": 0.41049107142857144,
+      "precision_adj@3.5": 0.28587962962962965,
+      "validity_rate@3.5": 0.11116071428571428,
+      "precision_adj@4.0": 0.25462962962962965,
+      "validity_rate@4.0": 0.07507440476190476,
+      "by_stratum_f1": {
+        "oral": 0.2723776223776224,
+        "poster": 0.13347069597069597,
+        "reject": 0.4987789987789988
+      }
+    },
+    "S-MA-noCtx": {
+      "n_papers": 4,
+      "mean_system_points": 10.75,
+      "mean_human_points": 4,
+      "precision": 0.14806547619047616,
+      "recall": 0.413034188034188,
+      "f1": 0.2000326348488113,
+      "fp_unjudged": 0,
+      "decision": {
+        "direct": {
+          "variant": "direct",
+          "tp_d": 0,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 0,
+          "n_papers": 4,
+          "balanced_accuracy": null,
+          "score_mae": null,
+          "n_with_score": 0
+        },
+        "meta": {
+          "variant": "meta",
+          "tp_d": 0,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 3,
+          "n_with_decision": 4,
+          "n_papers": 4,
+          "balanced_accuracy": 0.5,
+          "score_mae": 2.213178571428571,
+          "n_with_score": 4
+        },
+        "agents": {
+          "variant": "agents",
+          "tp_d": 1,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 2,
+          "n_with_decision": 4,
+          "n_papers": 4,
+          "balanced_accuracy": 0.6666666666666666,
+          "score_mae": 1.7685357142857145,
+          "n_with_score": 4
+        },
+        "agents_llm": {
+          "variant": "agents_llm",
+          "tp_d": 1,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 1,
+          "n_with_decision": 2,
+          "n_papers": 4,
+          "balanced_accuracy": 0.25,
+          "score_mae": 0.828125,
+          "n_with_score": 2
+        }
+      },
+      "score_meta_scaled": 3.8285714285714287,
+      "score_agents_scaled": 4.391071428571429,
+      "score_agents_llm_scaled": 5.921875,
+      "mean_human_score": 6.04175,
+      "precision_adj@3.0": 0.4494047619047619,
+      "validity_rate@3.0": 0.336751443001443,
+      "precision_adj@3.5": 0.2901785714285714,
+      "validity_rate@3.5": 0.15767496392496394,
+      "precision_adj@4.0": 0.18973214285714285,
+      "validity_rate@4.0": 0.04690656565656566,
+      "by_stratum_f1": {
+        "oral": 0.23263305322128852,
+        "poster": 0.13930429864253394,
+        "reject": 0.28888888888888886
+      }
+    },
+    "S-SA-Liang-DS": {
+      "n_papers": 4,
+      "mean_system_points": 6.5,
+      "mean_human_points": 4,
+      "precision": 0.22916666666666666,
+      "recall": 0.40176282051282053,
+      "f1": 0.250442640506495,
+      "fp_unjudged": 0,
+      "decision": {
+        "direct": {
+          "variant": "direct",
+          "tp_d": 1,
+          "tn_d": 1,
+          "fp_d": 0,
+          "fn_d": 2,
+          "n_with_decision": 4,
+          "n_papers": 4,
+          "balanced_accuracy": 0.6666666666666666,
+          "score_mae": 1.04175,
+          "n_with_score": 4
+        },
+        "meta": {
+          "variant": "meta",
+          "tp_d": 0,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 0,
+          "n_papers": 4,
+          "balanced_accuracy": null,
+          "score_mae": null,
+          "n_with_score": 0
+        },
+        "agents": {
+          "variant": "agents",
+          "tp_d": 0,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 0,
+          "n_papers": 4,
+          "balanced_accuracy": null,
+          "score_mae": null,
+          "n_with_score": 0
+        },
+        "agents_llm": {
+          "variant": "agents_llm",
+          "tp_d": 0,
+          "tn_d": 0,
+          "fp_d": 0,
+          "fn_d": 0,
+          "n_with_decision": 0,
+          "n_papers": 4,
+          "balanced_accuracy": null,
+          "score_mae": null,
+          "n_with_score": 0
+        }
+      },
+      "score_meta_scaled": null,
+      "score_agents_scaled": null,
+      "score_agents_llm_scaled": null,
+      "mean_human_score": 6.04175,
+      "precision_adj@3.0": 0.4244047619047619,
+      "validity_rate@3.0": 0.28760198135198134,
+      "precision_adj@3.5": 0.32202380952380955,
+      "validity_rate@3.5": 0.12468677156177156,
+      "precision_adj@4.0": 0.2720238095238095,
+      "validity_rate@4.0": 0.049686771561771564,
+      "by_stratum_f1": {
+        "oral": 0.0,
+        "poster": 0.37091165413533833,
+        "reject": 0.2599472537553033
+      }
+    }
+  },
+  "panel": {
+    "alpha": 0.3313016413571864,
+    "n_points": 102,
+    "judges": [
+      "xiaomi/mimo-v2.5",
+      "openai/gpt-5.6-luna",
+      "z-ai/glm-5.2"
+    ],
+    "missing_ratings": 0,
+    "interpretation": "WEAK — do not trust metrics 4/5",
+    "trustworthy": false
+  }
+}

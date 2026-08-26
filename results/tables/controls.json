@@ -1,0 +1,40 @@
+{
+  "shuffle": {
+    "S-MA-allDS": {
+      "real_precision": 0.2019675925925926,
+      "shuffled_precision": 0.1875,
+      "ratio": 1.0771604938271604,
+      "n_papers_real": 4,
+      "n_papers_shuffled": 2,
+      "collapse_confirmed": false
+    },
+    "S-MA-noCtx": {
+      "real_precision": 0.14806547619047616,
+      "shuffled_precision": 0.041666666666666664,
+      "ratio": 3.553571428571428,
+      "n_papers_real": 4,
+      "n_papers_shuffled": 2,
+      "collapse_confirmed": true
+    },
+    "S-SA-Liang-DS": {
+      "real_precision": 0.22916666666666666,
+      "shuffled_precision": 0.125,
+      "ratio": 1.8333333333333333,
+      "n_papers_real": 4,
+      "n_papers_shuffled": 2,
+      "collapse_confirmed": false
+    }
+  },
+  "self_hit": {
+    "S-MA-allDS": {
+      "n_reviews": 4,
+      "mean_benchmarks_per_review": 30,
+      "reviews_retrieving_own_paper": 0,
+      "reviews_with_openreview_link": 2,
+      "reviews_retrieving_another_study_paper": 0,
+      "self_hit_rate": 0.0,
+      "leaks": [],
+      "clean": true
+    }
+  }
+}
