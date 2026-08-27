@@ -959,11 +959,25 @@ def write_summary(run_dir: Path, papers, results, cfg) -> None:
               "metrics 4 and 5 exist to correct.", "",
               "| System | Papers | Points raised | Human points | 1 Precision | 2 Recall | 3 F1 |",
               "|---|---|---|---|---|---|---|"]
+        ha = ms.get("human_agreement")
+        if ha:
+            L.append(f"| *Human reviewer (inter-reviewer agreement)* "
+                     f"| {ha.get('n_papers', 0)} | {f(ha.get('mean_points'), 1)} | — "
+                     f"| {f(ha.get('precision'))} | {f(ha.get('recall'))} "
+                     f"| {f(ha.get('f1'))} |")
         for sid, s in ms.get("systems", {}).items():
             L.append(f"| {sid} | {s.get('n_papers', 0)} "
                      f"| {f(s.get('mean_system_points'), 1)} "
                      f"| {f(s.get('mean_human_points'), 1)} "
                      f"| {f(s.get('precision'))} | {f(s.get('recall'))} | {f(s.get('f1'))} |")
+
+        if ha:
+            L += ["", f"The first row is those same metrics with one human reviewer "
+                      f"standing in for the system, leave-one-out over "
+                      f"{ha.get('n_pairs', 0)} reviewer pairs. A reference level, not a "
+                      f"bound — systems score above it by covering more than any single "
+                      f"reviewer does. P = R there by construction, and agreement is not "
+                      f"correctness."]
 
         if taus:
             L += ["", "## Metrics 4-5 — validity-adjusted", "",

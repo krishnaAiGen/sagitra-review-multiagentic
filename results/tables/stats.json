@@ -318,6 +318,110 @@
         "hi": null,
         "n": 0
       }
+    },
+    "HUMAN": {
+      "precision": {
+        "value": 0.1939636752136752,
+        "lo": 0.16987179487179485,
+        "hi": 0.23541666666666666,
+        "n": 4
+      },
+      "recall": {
+        "value": 0.19396367521367522,
+        "lo": 0.16987179487179488,
+        "hi": 0.23541666666666666,
+        "n": 4
+      },
+      "f1": {
+        "value": 0.16782407407407407,
+        "lo": 0.1277777777777778,
+        "hi": 0.22430555555555554,
+        "n": 4
+      },
+      "precision_adj@3.0": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "validity_rate@3.0": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "precision_adj@3.5": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "validity_rate@3.5": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "precision_adj@4.0": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "validity_rate@4.0": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "balanced_accuracy::direct": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "score_mae::direct": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "balanced_accuracy::meta": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "score_mae::meta": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "balanced_accuracy::agents": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "score_mae::agents": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "balanced_accuracy::agents_llm": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      },
+      "score_mae::agents_llm": {
+        "value": null,
+        "lo": null,
+        "hi": null,
+        "n": 0
+      }
     }
   },
   "paired_f1": {

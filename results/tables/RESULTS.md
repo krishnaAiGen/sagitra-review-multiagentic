@@ -1,6 +1,6 @@
 # Results — Metrics Specification
 
-ICLR 2026 · 4 of 4 frozen papers analysed {'oral': 1, 'poster': 2, 'reject': 1} · seed 42 · matcher threshold 7 · 1000 bootstrap resamples over papers
+ICLR 2026 · 4 of 50 frozen papers analysed {'oral': 10, 'poster': 20, 'reject': 20} · seed 42 · matcher threshold 7 · 1000 bootstrap resamples over papers
 
 Extractor and matcher: `deepseek/deepseek-v4-flash-0731` — one frozen instrument, applied identically to human reviews and to both systems.
 
@@ -12,9 +12,16 @@ Counted against each human reviewer separately and averaged over that paper's re
 
 | System | Points raised | Human points | 1 Precision | 2 Recall | 3 F1 |
 |---|---|---|---|---|---|
+| *Human reviewer (inter-reviewer agreement)* | 4.0 | — | 0.194 [0.170, 0.235] | 0.194 [0.170, 0.235] | 0.168 [0.128, 0.224] |
 | S-SA-Liang-DS, single-agent | 6.5 | 4.0 | 0.229 [0.062, 0.417] | 0.402 [0.125, 0.679] | 0.250 [0.065, 0.431] |
 | **S-MA, Sagitra multi-agent** | 8.2 | 4.0 | 0.202 [0.125, 0.325] | 0.414 [0.160, 0.723] | 0.260 [0.133, 0.442] |
 | S-MA-noCtx (ablation: no retrieval context) | 10.8 | 4.0 | 0.148 [0.104, 0.215] | 0.413 [0.250, 0.576] | 0.200 [0.139, 0.275] |
+
+The first row is the same three metrics with one human reviewer standing in for the system: each of a paper's reviewers is scored leave-one-out against the others, over 21 reviewer pairs, through the same extractor and matcher at the same threshold.
+
+It is a **reference level, not a bound** — every system here scores above it, which is possible because a system can cover more of what any single reviewer raises than a second reviewer does. Read the absolute numbers against it rather than against 1.0: this metric rewards agreement with ONE arbitrary other reviewer, and two experts on the same paper largely write about different things.
+
+Two things it does not say. Precision and recall are identical there by construction, since averaging over both directions of every unordered pair is symmetric — it is one number, not two. And agreement is not correctness: two reviewers can agree and both be wrong, or disagree and both be right, so nothing in this row speaks to whether human reviews are good. Only metrics 4-5 point at that.
 
 ## Metrics 4-5 — validity-adjusted, at 3 thresholds
 

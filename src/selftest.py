@@ -231,21 +231,27 @@ def build_fixtures(rng: random.Random) -> None:
                     "matches": [], "n_proposed": 0, "all_proposed": [], "threshold": 7,
                 })
 
-    # human-vs-human ceiling — produced by match.py, not one of the eight
-    # metrics, but kept so the fixture matches the real data layout.
+    # human-vs-human agreement — metrics 1-3 with a reviewer standing in for the
+    # system, consumed by metrics.human_agreement_rows. `matches` must be
+    # populated, not just `n_matched`: that function counts TP off the match list
+    # exactly as per_paper_rows does, so an empty list here would silently render
+    # the baseline as 0.000 — "humans never agree" rather than "not measured".
     hm = common.JsonlStore(common.data_dir("matches") / "HUMAN.jsonl", key="pair_id")
     for p in papers:
         counts = human_counts[p["paper_id"]]
         for a in range(len(counts)):
             for b in range(a + 1, len(counts)):
                 n_match = round(min(counts[a], counts[b]) * 0.45)
+                pairs = [{"a": k + 1, "b": k + 1, "similarity": 8,
+                          "rationale": "same concern"} for k in range(n_match)]
                 hm.append({
                     "pair_id": f"HUMAN::{p['paper_id']}::{a}::{b}",
                     "paper_id": p["paper_id"], "system_id": "HUMAN",
                     "kind": "human_vs_human",
                     "a_review_id": f"{p['paper_id']}r{a}", "b_review_id": f"{p['paper_id']}r{b}",
                     "n_a": counts[a], "n_b": counts[b], "n_matched": n_match,
-                    "matches": [], "n_proposed": n_match, "all_proposed": [], "threshold": 7,
+                    "matches": pairs, "n_proposed": n_match,
+                    "all_proposed": list(pairs), "threshold": 7,
                 })
 
 

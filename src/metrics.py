@@ -21,6 +21,11 @@ Counting rules that are easy to get wrong, so they are stated here:
 * A paper's metric is the AVERAGE over its human reviewers, computed per
   reviewer first. Reviewers are never merged into one giant B.
 
+`human_agreement_rows` adds no ninth metric: it is metrics 1-3, unchanged, with
+one human reviewer standing in for the system. It reports what score a domain
+expert earns on this scale, so absolute numbers can be read against something
+other than an unreachable 1.0.
+
     python -m src.metrics
 """
 from __future__ import annotations
@@ -240,6 +245,79 @@ def per_paper_rows(system_id: str, taus: list[float]) -> list[dict]:
     return rows
 
 
+def human_agreement_rows() -> list[dict]:
+    """Metrics 1-3 with one human reviewer standing in for the system.
+
+    NOT a ceiling. Every system in the pilot scores above it, and a bound that
+    everything clears is not a bound. It is the level a domain expert reaches on
+    this scale, which is what makes 0.20 readable: the metric rewards agreement
+    with ONE arbitrary other reviewer, and two experts on the same paper largely
+    write about different things.
+
+    It is also not a claim about whether human reviews are any good. Agreement is
+    not correctness — two reviewers can agree and both be wrong, or disagree and
+    both be right. Only the validity panel (metrics 4-5) points at correctness.
+
+    Leave-one-out, mirroring `per_paper_rows` exactly: a reviewer's value is the
+    mean over the OTHER reviewers of that paper, and the paper's value is the
+    mean over reviewers. `match.run_human_ceiling` stores each pair once and
+    records both directions from the one match set, so a stored pair (A, B)
+    expands into two directed edges here.
+
+    Precision and recall come out identical by construction, because averaging
+    over both directions of every unordered pair is symmetric. That is a property
+    of the baseline, not a bug, and the table's caption says so.
+    """
+    mpath = data_dir("matches") / "HUMAN.jsonl"
+    if not mpath.exists():
+        return []
+    papers = {p["paper_id"]: p for p in load_papers()}
+
+    by_paper: dict[str, list[dict]] = defaultdict(list)
+    for rec in JsonlStore(mpath, key="pair_id").read():
+        by_paper[rec["paper_id"]].append(rec)
+
+    rows = []
+    for pid, pairs in by_paper.items():
+        # Keyed by the reviewer playing the system's role. Each entry is that
+        # reviewer's (n_points, tp) and the opposing reviewer's, so precision and
+        # recall are counted on the same sides as in per_paper_rows.
+        edges: dict[str, list[tuple[int, int, int, int]]] = defaultdict(list)
+        for pr in pairs:
+            ta = len({m["a"] for m in pr["matches"]})
+            tb = len({m["b"] for m in pr["matches"]})
+            edges[pr["a_review_id"]].append((pr["n_a"], ta, pr["n_b"], tb))
+            edges[pr["b_review_id"]].append((pr["n_b"], tb, pr["n_a"], ta))
+
+        per_rev = []
+        for lst in edges.values():
+            ps, rs, fs = [], [], []
+            for n_own, tp_own, n_other, tp_other in lst:
+                p_ = precision(tp_own, n_own - tp_own)
+                r_ = recall(tp_own, n_other - tp_other)
+                ps.append(p_)
+                rs.append(r_)
+                fs.append(f1(p_, r_))
+            per_rev.append({"precision": _mean(ps), "recall": _mean(rs),
+                            "f1": _mean(fs), "n_points": lst[0][0]})
+        if not per_rev:
+            continue
+
+        paper = papers.get(pid, {})
+        rows.append({
+            "system_id": "HUMAN",
+            "paper_id": pid,
+            "outcome": paper.get("outcome"),
+            "n_reviewers": len(per_rev),
+            "n_pairs": len(pairs),
+            "mean_points": _mean([x["n_points"] for x in per_rev]),
+            "precision": _mean([x["precision"] for x in per_rev]),
+            "recall": _mean([x["recall"] for x in per_rev]),
+            "f1": _mean([x["f1"] for x in per_rev]),
+        })
+    return rows
+
+
 def decision_metrics(rows: list[dict], variant: str = "meta") -> dict:
     """Metric 7 and 8 for ONE score variant, computed across papers."""
     tp_d = tn_d = fp_d = fn_d = 0
@@ -299,6 +377,12 @@ def build() -> dict:
             "decision": {v: decision_metrics(rows, v) for v in SCORE_VARIANTS},
         }
         # The headline pair the spec asks for, named plainly.
+        # `direct` is the single-agent baseline's ONLY score variant, so without
+        # this its mean was the one cell the reader could not see — the printer
+        # and the tables both look it up as "predicted_score" and got None, so
+        # the column rendered "—" even though MAE was computed from the same
+        # numbers. The other three variants were already named below.
+        s["predicted_score"] = _mean([r["pred_score::direct"] for r in rows])
         s["score_meta_scaled"] = _mean([r["pred_score::meta"] for r in rows])
         s["score_agents_scaled"] = _mean([r["pred_score::agents"] for r in rows])
         s["score_agents_llm_scaled"] = _mean([r["pred_score::agents_llm"] for r in rows])
@@ -310,6 +394,23 @@ def build() -> dict:
             t: _mean([r["f1"] for r in rows if r["outcome"] == t]) for t in strata_order()
         }
         summary["systems"][sid] = s
+
+    # The human-human agreement baseline. A sibling of `panel`, deliberately NOT
+    # an entry in `systems`: it has no metrics 4-8, and every loop over `systems`
+    # in this file, stats.py and tables.py would otherwise pick it up as an arm.
+    # Its per-paper rows DO go into per_paper_metrics.jsonl under system_id
+    # "HUMAN", which is what gets it bootstrapped by stats.py for free.
+    h_rows = human_agreement_rows()
+    if h_rows:
+        all_rows += h_rows
+        summary["human_agreement"] = {
+            "n_papers": len(h_rows),
+            "n_pairs": sum(r["n_pairs"] for r in h_rows),
+            "mean_points": _mean([r["mean_points"] for r in h_rows]),
+            "precision": _mean([r["precision"] for r in h_rows]),
+            "recall": _mean([r["recall"] for r in h_rows]),
+            "f1": _mean([r["f1"] for r in h_rows]),
+        }
 
     # Metric 6 — one number for the panel, over every judged point of every system
     judged: list[dict] = []
@@ -339,14 +440,28 @@ def main() -> int:
           + "".join(f"  P_adj@{t:<4g} Valid@{t:<4g}" for t in taus)
           + f" {'BalAcc':>7s} {'MAE':>6s}")
     print("-" * (52 + 24 * len(taus)))
+
+    def f(v, w=6, p=3):
+        return f"{v:>{w}.{p}f}" if isinstance(v, (int, float)) else f"{'—':>{w}}"
+
+    ha = summary.get("human_agreement")
+    if ha:
+        print(f"{'HUMAN (agreement)':20s} {ha['n_papers']:>3d} "
+              f"{f(ha['mean_points'], 5, 1)} "
+              f"{f(ha['precision'])} {f(ha['recall'], 7)} {f(ha['f1'])}")
+
     for sid, s in summary["systems"].items():
-        def f(v, w=6, p=3):
-            return f"{v:>{w}.{p}f}" if isinstance(v, (int, float)) else f"{'—':>{w}}"
         line = (f"{sid:20s} {s['n_papers']:>3d} {s['mean_system_points']:>5.1f} "
                 f"{f(s['precision'])} {f(s['recall'], 7)} {f(s['f1'])}")
         for t in taus:
             line += f"  {f(s[f'precision_adj@{t}'], 10)} {f(s[f'validity_rate@{t}'], 10)}"
         print(line)
+
+    if ha:
+        print(f"\n  HUMAN (agreement) is metrics 1-3 with one reviewer standing in "
+              f"for the system, over {ha['n_pairs']} reviewer pairs.")
+        print("  A reference level, NOT a bound — systems can and do score above it. "
+              "P = R there by construction.")
 
     print(f"\n{'Metrics 7-8 by score variant':52s}"
           f"  (1-10 scale; MAE LOWER is better)")

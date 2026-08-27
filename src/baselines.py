@@ -92,6 +92,13 @@ def build_prompt(title: str, paper_content: str) -> str:
 
 _SCORE_RE = re.compile(r"\{[^{}]*iclr_rating[^{}]*\}", re.DOTALL)
 
+#: How many times to re-ask for the rating when the review carried no parseable
+#: scoring block. The pilot runs once and cannot be repeated, so a paper lost to
+#: one malformed completion is a permanently missing data point. Each attempt
+#: re-reads the SAME fixed review text, so retrying cannot alter the review or
+#: flatter the score — it only recovers a number the model already implied.
+_SCORE_ATTEMPTS = 3
+
 
 def parse_scores(text: str) -> tuple[int | None, str | None, int | None]:
     """Pull the trailing scoring JSON out of the review.
@@ -203,16 +210,36 @@ def generate(paper: dict, system_id: str, model: str, pdf_root: Path,
     rating, decision, conf = parse_scores(text)
     scoring_source = "inline" if rating is not None else None
     score_raw = score_prompt = None
+    score_attempts = 0
     if rating is None:
         why = "response truncated at max_tokens" if usage.truncated else "no scoring block in the response"
         print(f"  ! {paper['paper_id']}: {why} — asking for the rating in a "
               f"separate call", flush=True)
-        (rating, decision, conf), u2, score_raw, score_prompt = score_only(
-            LLM(model=model, max_tokens=2000), paper["title"],
-            strip_scoring_json(text))
-        usages.append(u2.to_dict())
-        if rating is not None:
-            scoring_source = "followup"
+        # LLM.complete retries transport errors, but a call that SUCCEEDS and
+        # returns prose with no parseable JSON is not a transport error — it
+        # used to fall straight through and lose the paper. The run happens
+        # once, so a single unlucky completion must not cost a data point.
+        # Re-asking is safe: the review text is already fixed and is not
+        # regenerated, so this only re-reads a score off prose that never
+        # changes. Same model as the review (and, per config, as the
+        # multi-agent side), so no capability difference is introduced.
+        for attempt in range(1, _SCORE_ATTEMPTS + 1):
+            score_attempts = attempt
+            (rating, decision, conf), u2, score_raw, score_prompt = score_only(
+                LLM(model=model, max_tokens=2000), paper["title"],
+                strip_scoring_json(text))
+            usages.append(u2.to_dict())
+            if rating is not None:
+                scoring_source = "followup"
+                break
+            print(f"  ! {paper['paper_id']}: follow-up {attempt}/{_SCORE_ATTEMPTS} "
+                  f"returned no parseable rating"
+                  + ("" if attempt == _SCORE_ATTEMPTS else " — retrying"),
+                  flush=True)
+        if rating is None:
+            print(f"  ! {paper['paper_id']}: NO RATING after {_SCORE_ATTEMPTS} "
+                  f"follow-ups — paper kept, excluded from metrics 7-8",
+                  flush=True)
 
     if log_dir:
         # The multi-agent side gets a full transcript from ReviewLogger; write
@@ -234,7 +261,8 @@ def generate(paper: dict, system_id: str, model: str, pdf_root: Path,
             f"tokens       : in={usage.input_tokens:,} out={usage.output_tokens:,}\n"
             f"finish       : {usage.finish_reason or 'unknown'}"
             f"{'   *** TRUNCATED AT max_tokens ***' if usage.truncated else ''}\n"
-            f"scoring      : {scoring_source or 'FAILED — no rating obtained'}\n"
+            f"scoring      : {scoring_source or 'FAILED — no rating obtained'}"
+            f"{f'  (follow-up attempts: {score_attempts})' if score_attempts else ''}\n"
             f"parsed       : rating={rating} decision={decision} confidence={conf}\n"
             f"{'=' * 72}\n\n"
             f"───── PROMPT SENT TO {model} ─────\n{prompt}\n\n"

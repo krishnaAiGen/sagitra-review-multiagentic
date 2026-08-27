@@ -228,6 +228,14 @@
       }
     }
   },
+  "human_agreement": {
+    "n_papers": 4,
+    "n_pairs": 21,
+    "mean_points": 4,
+    "precision": 0.1939636752136752,
+    "recall": 0.19396367521367522,
+    "f1": 0.1678240740740741
+  },
   "panel": {
     "alpha": 0.3313016413571864,
     "n_points": 102,

@@ -88,6 +88,12 @@ def main() -> int:
     ]
 
     rows = []
+    ha, ha_ci = ms.get("human_agreement"), stats["systems"].get("HUMAN", {})
+    if ha:
+        rows.append(["*Human reviewer (inter-reviewer agreement)*",
+                     f"{ha.get('mean_points') or 0:.1f}", "—",
+                     cell(ha_ci.get("precision")), cell(ha_ci.get("recall")),
+                     cell(ha_ci.get("f1"))])
     for sid in systems:
         c, s = stats["systems"][sid], ms["systems"].get(sid, {})
         rows.append([LABELS.get(sid, sid),
@@ -96,6 +102,30 @@ def main() -> int:
                      cell(c.get("precision")), cell(c.get("recall")), cell(c.get("f1"))])
     P += [md_table(["System", "Points raised", "Human points",
                     "1 Precision", "2 Recall", "3 F1"], rows), ""]
+
+    if ha:
+        P += [
+            f"The first row is the same three metrics with one human reviewer "
+            f"standing in for the system: each of a paper's reviewers is scored "
+            f"leave-one-out against the others, over {ha['n_pairs']} reviewer "
+            f"pairs, through the same extractor and matcher at the same "
+            f"threshold.",
+            "",
+            "It is a **reference level, not a bound** — every system here scores "
+            "above it, which is possible because a system can cover more of what "
+            "any single reviewer raises than a second reviewer does. Read the "
+            "absolute numbers against it rather than against 1.0: this metric "
+            "rewards agreement with ONE arbitrary other reviewer, and two experts "
+            "on the same paper largely write about different things.",
+            "",
+            "Two things it does not say. Precision and recall are identical there "
+            "by construction, since averaging over both directions of every "
+            "unordered pair is symmetric — it is one number, not two. And "
+            "agreement is not correctness: two reviewers can agree and both be "
+            "wrong, or disagree and both be right, so nothing in this row speaks "
+            "to whether human reviews are good. Only metrics 4-5 point at that.",
+            "",
+        ]
 
     P += [f"## Metrics 4-5 — validity-adjusted, at {len(taus)} thresholds",
           "",
