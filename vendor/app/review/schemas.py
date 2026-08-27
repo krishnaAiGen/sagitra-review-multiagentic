@@ -1,4 +1,18 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _stringify_benchmark_refs(v):
+    """Coerce benchmark reference ids to str.
+
+    The agents' few-shot examples show `["PG3", "PL1"]`, but the model
+    sometimes emits the bare ordinal instead — `[1]` — and strict validation
+    rejected the WHOLE agent output over it. `review_logger` consumes this
+    field as `", ".join(...)`, which already requires strings, so coercing is
+    what the only reader assumes rather than a new interpretation.
+    """
+    if isinstance(v, list):
+        return [x if isinstance(x, str) else str(x) for x in v]
+    return v
 
 
 class AtomicFinding(BaseModel):
@@ -7,7 +21,12 @@ class AtomicFinding(BaseModel):
     severity: str                        # "critical"|"major"|"minor"|"nit"
     title: str
     section: str
-    line: int | None = None
+    # Widened from `int | None`. The model is asked for a line number but often
+    # answers with a locator in prose ("Table 1 and fine-tuning results"), and
+    # an int-only field made that one string discard every finding the agent
+    # produced. Nothing reads `line` arithmetically — it is only ever written
+    # from model output and rendered — so keeping the prose is lossless.
+    line: int | str | None = None
     body: str
     fix: str
     relatedBenchmarks: list[str] = Field(default_factory=list)
@@ -16,6 +35,9 @@ class AtomicFinding(BaseModel):
     fix_category: str | None = None      # "paraphrase"|"equation"|"citation"|"section_expand"|"formatting"
     fixability: str = "moderate"         # "easy"|"moderate"|"hard"
 
+    _coerce_benchmarks = field_validator(
+        "relatedBenchmarks", mode="before")(_stringify_benchmark_refs)
+
 
 class AtomicStrength(BaseModel):
     agent: str = ""                      # "novelty"|"soundness"|"rigor"|"clarity"
@@ -23,6 +45,9 @@ class AtomicStrength(BaseModel):
     title: str
     body: str
     relatedBenchmarks: list[str] = Field(default_factory=list)
+
+    _coerce_benchmarks = field_validator(
+        "relatedBenchmarks", mode="before")(_stringify_benchmark_refs)
 
 
 class DimensionScore(BaseModel):

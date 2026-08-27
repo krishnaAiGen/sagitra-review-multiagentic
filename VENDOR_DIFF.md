@@ -176,6 +176,35 @@ Language Models" under "…Revisited" agrees on 80% of its length — and droppi
 the key related work would make the novelty agent call a paper novel for the
 wrong reason. `src.selftest` pins 6 blocked shapes and 5 that must survive.
 
+### 5c. `schemas.py` — parse tolerance on two model-authored fields
+
+**Parsing only. No change to what any agent is asked or how any score is
+computed.** Two fields were strict enough that a single off-type value from the
+model discarded every finding the agent had produced:
+
+| Field | Was | Now | What the model actually emitted |
+|---|---|---|---|
+| `AtomicFinding.line` | `int \| None` | `int \| str \| None` | `"Table 1 and fine-tuning results"` |
+| `relatedBenchmarks[i]` | `str` | coerced via `str()` | `1` instead of `"PL1"` |
+
+**Why it had to change — measured on run `full50-20260827-170520`.** Pydantic
+rejects the whole object on one bad field, so `rigor` and `soundness`
+respectively returned nothing, `run_agent_with_events` recorded them in
+`failed_agents`, and `sagitra_runner` then refused — correctly — to store a
+three-agent review as a four-agent result. **Two of the first four papers lost
+their entire multi-agent arm.** Their single-agent arm succeeded, so the loss was
+asymmetric: MA would have been scored on a systematically easier subset than SA,
+which no post-hoc correction can undo.
+
+Neither widening invents data. `line` is written from model output and rendered,
+never read arithmetically, so keeping the prose locator is lossless. The only
+reader of `relatedBenchmarks` is `review_logger.py:180`, which does
+`", ".join(...)` — coercion is precisely what that call already assumes.
+
+The four specialist agent files stay **byte-identical to the product**; the
+findings recovered here are ones they had already generated and that strict
+validation was throwing away.
+
 `src/controls.py:self_hit_audit` verifies the result **by a different signal** —
 the OpenReview forum id in the benchmark's link, which is our `paper_id`. A check
 that re-ran the same predicate would report zero whether or not the blocker

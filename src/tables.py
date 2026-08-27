@@ -202,7 +202,12 @@ def main() -> int:
             d = (s.get("decision") or {}).get(variant, {})
             if not d.get("n_with_decision") and d.get("score_mae") is None:
                 continue
-            key = {"direct": None, "meta": "score_meta_scaled",
+            # `direct` was pinned to None, so the single-agent baseline — whose
+            # ONLY variant this is — showed "—" in the one column a reader uses
+            # to compare it against the human mean, even though its MAE was
+            # computed from exactly those scores. src.metrics now aggregates it
+            # under "predicted_score" alongside the other three.
+            key = {"direct": "predicted_score", "meta": "score_meta_scaled",
                    "agents": "score_agents_scaled",
                    "agents_llm": "score_agents_llm_scaled"}[variant]
             mean_score = s.get(key) if key else None
